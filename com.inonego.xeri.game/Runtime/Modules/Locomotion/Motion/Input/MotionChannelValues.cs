@@ -99,8 +99,10 @@ namespace inonego.Xeri.Game.Motion
         /// <br/> Up이 바뀌는 Tick에도 바뀐 뒤에도 월드 방향이 유지된다.
         /// </summary>
         // ------------------------------------------------------------
-        public static MotionChannelValues Linear(MotionChannel channels, Vector3 linear, Vector3 angular = default) =>
-            new(channels, linear, 0f, angular, true);
+        public static MotionChannelValues Linear(MotionChannel channels, Vector3 linear, Vector3 angular = default)
+        {
+            return new(channels, linear, 0f, angular, true);
+        }
 
         // ------------------------------------------------------------
         /// <summary>

@@ -46,7 +46,13 @@ namespace inonego.Xeri.Game.Motion
         /// 기본값이 아닌 유효한 식별자인지 나타낸다.
         /// </summary>
         // ------------------------------------------------------------
-        public bool IsValid => !string.IsNullOrEmpty(Key) && !Generation.IsNone;
+        public bool IsValid
+        {
+            get
+            {
+                return !string.IsNullOrEmpty(Key) && !Generation.IsNone;
+            }
+        }
 
     #endregion
 
@@ -82,15 +88,20 @@ namespace inonego.Xeri.Game.Motion
         /// 키와 Generation이 일치하는지 비교한다.
         /// </summary>
         // ------------------------------------------------------------
-        public bool Equals(MotionSourceKey other) =>
-            string.Equals(Key, other.Key, StringComparison.Ordinal) && Generation == other.Generation;
+        public bool Equals(MotionSourceKey other)
+        {
+            return string.Equals(Key, other.Key, StringComparison.Ordinal) && Generation == other.Generation;
+        }
 
         // ------------------------------------------------------------
         /// <summary>
         /// 키와 Generation이 일치하는지 비교한다.
         /// </summary>
         // ------------------------------------------------------------
-        public override bool Equals(object obj) => obj is MotionSourceKey key && Equals(key);
+        public override bool Equals(object obj)
+        {
+            return obj is MotionSourceKey key && Equals(key);
+        }
 
         // ------------------------------------------------------------
         /// <summary>

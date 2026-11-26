@@ -175,9 +175,14 @@ namespace inonego.Xeri.Game.Motion
         /// 모든 값이 유한한지 검사한다.
         /// </summary>
         // ------------------------------------------------------------
-        public bool IsFinite =>
-            Up.IsFinite() && Planar.IsFinite() && Elevation.IsFinite() &&
-            Rotation.IsFinite() && Impulse.IsFinite();
+        public bool IsFinite
+        {
+            get
+            {
+                return Up.IsFinite() && Planar.IsFinite() && Elevation.IsFinite() &&
+                    Rotation.IsFinite() && Impulse.IsFinite();
+            }
+        }
 
         // ------------------------------------------------------------
         /// <summary>
@@ -186,18 +191,23 @@ namespace inonego.Xeri.Game.Motion
         /// <br/> 생성자는 검증하지 않으므로 적용 전에 확인한다.
         /// </summary>
         // ------------------------------------------------------------
-        public bool IsValid =>
-            IsFinite && Actor.ScopeID > 0 && Tick.IsValid && IsUnitUp() &&
-            IsDefinedMode(PlanarMode) && IsDefinedMode(ElevationMode) && IsDefinedMode(RotationMode);
+        public bool IsValid
+        {
+            get
+            {
+                return IsFinite && Actor.ScopeID > 0 && Tick.IsValid && IsUnitUp() &&
+                    PlanarMode.IsDefined() && ElevationMode.IsDefined() && RotationMode.IsDefined();
+            }
+        }
 
-        private bool IsUnitUp() => Mathf.Abs(Up.sqrMagnitude - 1f) <= UP_UNIT_TOLERANCE;
-
-        private static bool IsDefinedMode(MotionChannelMode mode) =>
-            mode == MotionChannelMode.Free || mode == MotionChannelMode.Set;
+        private bool IsUnitUp()
+        {
+            return Mathf.Abs(Up.sqrMagnitude - 1f) <= UP_UNIT_TOLERANCE;
+        }
 
     #endregion
 
-    #region 적용 계산
+    #region 선속도 적용
 
         // ----------------------------------------------------------------------
         /// <summary>
@@ -216,13 +226,19 @@ namespace inonego.Xeri.Game.Motion
             return planar + Up * elevation + Impulse;
         }
 
+    #endregion
+
+    #region 회전 적용
+
         // ------------------------------------------------------------
         /// <summary>
         /// 현재 Body 각속도에 Rotation 채널 방식을 적용한다.
         /// </summary>
         // ------------------------------------------------------------
-        public Vector3 ComposeAngular(Vector3 current) =>
-            RotationMode == MotionChannelMode.Set ? Rotation : current;
+        public Vector3 ComposeAngular(Vector3 current)
+        {
+            return RotationMode == MotionChannelMode.Set ? Rotation : current;
+        }
 
     #endregion
 

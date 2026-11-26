@@ -65,11 +65,14 @@ namespace inonego.Xeri.Game.Motor
         /// Rigidbody2D의 실제 Pose와 속도를 조회합니다.
         /// </summary>
         // ------------------------------------------------------------
-        public MotorState2D ReadCurrentState() => new
-        (
-            rigidbody.position, rigidbody.rotation,
-            rigidbody.linearVelocity, rigidbody.angularVelocity
-        );
+        public MotorState2D ReadCurrentState()
+        {
+            return new
+            (
+                rigidbody.position, rigidbody.rotation,
+                rigidbody.linearVelocity, rigidbody.angularVelocity
+            );
+        }
 
         // ------------------------------------------------------------
         /// <summary>

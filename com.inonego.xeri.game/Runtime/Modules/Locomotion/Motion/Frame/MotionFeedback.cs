@@ -1,6 +1,6 @@
 /* BLOCK_HEADER_BEGIN =======================================================================
 파일명 : MotionFeedback.cs
-수정일 : 2026-11-22
+수정일 : 2026-12-02
 
 # 설명
 직전 Physics Step의 관측(회전·접지·차단 법선)을 다음 Tick의 값 계산에 넘기는 값을 정의한다.
@@ -43,14 +43,26 @@ namespace inonego.Xeri.Game.Motion
         /// 관측 정보가 없는 기본 Feedback.
         /// </summary>
         // ------------------------------------------------------------
-        public static MotionFeedback None => new(Quaternion.identity, false);
+        public static MotionFeedback None
+        {
+            get
+            {
+                return new(Quaternion.identity, false);
+            }
+        }
 
         // ----------------------------------------------------------------------
         /// <summary>
         /// Body의 현재 회전. Track 재생을 시작할 때 한 번 읽어 앵커로 저장한다.
         /// </summary>
         // ----------------------------------------------------------------------
-        public Quaternion Rotation => hasRotation ? rotation : Quaternion.identity;
+        public Quaternion Rotation
+        {
+            get
+            {
+                return hasRotation ? rotation : Quaternion.identity;
+            }
+        }
 
         private readonly Quaternion rotation;
         private readonly bool hasRotation;
@@ -115,7 +127,7 @@ namespace inonego.Xeri.Game.Motion
 
     #endregion
 
-    #region 차단 법선
+    #region 차단 법선 보관
 
         // ----------------------------------------------------------------------
         /// <summary>
@@ -159,6 +171,10 @@ namespace inonego.Xeri.Game.Motion
                 _ => normal3
             };
         }
+
+    #endregion
+
+    #region 벽 방향 성분 제거
 
         // --------------------------------------------------------------------------------
         /// <summary>

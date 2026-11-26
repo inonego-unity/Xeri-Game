@@ -77,11 +77,14 @@ namespace inonego.Xeri.Game.Motor
         /// Rigidbody의 실제 Pose와 속도를 조회합니다.
         /// </summary>
         // ------------------------------------------------------------
-        public MotorState3D ReadCurrentState() => new
-        (
-            rigidbody.position, rigidbody.rotation,
-            rigidbody.linearVelocity, rigidbody.angularVelocity
-        );
+        public MotorState3D ReadCurrentState()
+        {
+            return new
+            (
+                rigidbody.position, rigidbody.rotation,
+                rigidbody.linearVelocity, rigidbody.angularVelocity
+            );
+        }
 
         // ------------------------------------------------------------
         /// <summary>
@@ -146,30 +149,46 @@ namespace inonego.Xeri.Game.Motor
         /// 연결된 3D 충돌 센서가 있는지 알려줍니다.
         /// </summary>
         // ------------------------------------------------------------
-        public bool SupportsContactObservation =>
-            collisionProbe != null && collisionProbe.isActiveAndEnabled;
+        public bool SupportsContactObservation
+        {
+            get
+            {
+                return collisionProbe != null && collisionProbe.isActiveAndEnabled;
+            }
+        }
 
         // ------------------------------------------------------------
         /// <summary>
         /// Probe의 비활성화로 변경된 관측 세대입니다.
         /// </summary>
         // ------------------------------------------------------------
-        public Revision ContactObservationRevision =>
-            collisionProbe != null ? collisionProbe.ObservationRevision : Revision.None;
+        public Revision ContactObservationRevision
+        {
+            get
+            {
+                return collisionProbe != null ? collisionProbe.ObservationRevision : Revision.None;
+            }
+        }
 
         // ------------------------------------------------------------
         /// <summary>
         /// 다음 물리 Step을 위해 센서의 접촉 기록을 초기화합니다.
         /// </summary>
         // ------------------------------------------------------------
-        public void BeginContactStep() => collisionProbe?.Clear();
+        public void BeginContactStep()
+        {
+            collisionProbe?.Clear();
+        }
 
         // ------------------------------------------------------------
         /// <summary>
         /// Correction 또는 복원 뒤 접촉 기록을 무효화합니다.
         /// </summary>
         // ------------------------------------------------------------
-        public void ClearContactObservation() => collisionProbe?.Clear();
+        public void ClearContactObservation()
+        {
+            collisionProbe?.Clear();
+        }
 
         // ------------------------------------------------------------
         /// <summary>

@@ -342,7 +342,7 @@ namespace inonego.Xeri.Game.Motion
 
     #endregion
 
-    #region Modifier 항목
+    #region Modifier 적용
 
         private MotionInputStatus ApplyModifier(in MotionModifierCommand input, long tickIndex)
         {
@@ -450,6 +450,10 @@ namespace inonego.Xeri.Game.Motion
             WriteModifiers(index);
         }
 
+    #endregion
+
+    #region Modifier 종료와 탐색
+
         private MotionInputStatus EndModifier(in MotionModifierCommand input)
         {
             var index = FindEntry(input.Source);
@@ -526,6 +530,10 @@ namespace inonego.Xeri.Game.Motion
             ShiftLeft(index);
             entryCount--;
         }
+
+    #endregion
+
+    #region Modifier 조회
 
         // ----------------------------------------------------------------------
         /// <summary>
@@ -757,8 +765,10 @@ namespace inonego.Xeri.Game.Motion
             );
         }
 
-        private MotionChannelMode ResolveMode(MotionChannel flag, bool hasReplace) =>
-            (intentChannels & flag) != 0 || hasReplace ? MotionChannelMode.Set : MotionChannelMode.Free;
+        private MotionChannelMode ResolveMode(MotionChannel flag, bool hasReplace)
+        {
+            return (intentChannels & flag) != 0 || hasReplace ? MotionChannelMode.Set : MotionChannelMode.Free;
+        }
 
         private bool MarkVisible<T>(MValue<T> channel, MotionChannel flag, bool[] channelVisible)
         {
@@ -949,7 +959,10 @@ namespace inonego.Xeri.Game.Motion
 
     #region 유틸
 
-        private Vector3 ProjectPlanar(Vector3 value) => value - Up * Vector3.Dot(value, Up);
+        private Vector3 ProjectPlanar(Vector3 value)
+        {
+            return value - Up * Vector3.Dot(value, Up);
+        }
 
         // 쓰지 않는 값은 0으로 보관해 검사하지 않은 값이 상태에 남지 않게 한다.
         private static MotionChannelValues Normalize(in MotionChannelValues values)
@@ -970,8 +983,10 @@ namespace inonego.Xeri.Game.Motion
         }
 
         // 월드 선속도는 현재 Up 방향 성분을, 직접 지정한 값은 그대로 Elevation으로 쓴다.
-        private float ElevationOf(in MotionChannelValues values) =>
-            values.IsWorldLinear ? Vector3.Dot(values.Planar, up) : values.Elevation;
+        private float ElevationOf(in MotionChannelValues values)
+        {
+            return values.IsWorldLinear ? Vector3.Dot(values.Planar, up) : values.Elevation;
+        }
 
         private void RefreshWorldElevation()
         {
@@ -985,8 +1000,10 @@ namespace inonego.Xeri.Game.Motion
             }
         }
 
-        private static bool IsValidChannels(MotionChannel channels) =>
-            channels != MotionChannel.None && (channels & ~MotionChannel.All) == MotionChannel.None;
+        private static bool IsValidChannels(MotionChannel channels)
+        {
+            return channels != MotionChannel.None && channels.IsDefined();
+        }
 
     #endregion
 

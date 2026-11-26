@@ -127,7 +127,10 @@ namespace inonego.Xeri.Game.Motion
         (
             MotionSourceKey source, int order, NumericFOperation operation,
             in MotionChannelValues values, int actionID = 0
-        ) => new(MotionCommandAction.Apply, source, order, operation, values, actionID, false);
+        )
+        {
+            return new(MotionCommandAction.Apply, source, order, operation, values, actionID, false);
+        }
 
         // ------------------------------------------------------------
         /// <summary>
@@ -135,24 +138,30 @@ namespace inonego.Xeri.Game.Motion
         /// <br/> 뒤에 보이는 SET이 있으면 가려진다.
         /// </summary>
         // ------------------------------------------------------------
-        public static MotionModifierCommand Impulse(MotionSourceKey source, int order, in MotionChannelValues values) =>
-            new(MotionCommandAction.Apply, source, order, NumericFOperation.ADD, values, 0, true);
+        public static MotionModifierCommand Impulse(MotionSourceKey source, int order, in MotionChannelValues values)
+        {
+            return new(MotionCommandAction.Apply, source, order, NumericFOperation.ADD, values, 0, true);
+        }
 
         // ------------------------------------------------------------
         /// <summary>
         /// 같은 키·Generation의 항목을 끝낸다.
         /// </summary>
         // ------------------------------------------------------------
-        public static MotionModifierCommand End(MotionSourceKey source, bool keepVelocity = false) =>
-            new(MotionCommandAction.End, source, 0, NumericFOperation.SET, default, 0, false, keepVelocity);
+        public static MotionModifierCommand End(MotionSourceKey source, bool keepVelocity = false)
+        {
+            return new(MotionCommandAction.End, source, 0, NumericFOperation.SET, default, 0, false, keepVelocity);
+        }
 
         // ------------------------------------------------------------
         /// <summary>
         /// 모든 항목을 끝낸다.
         /// </summary>
         // ------------------------------------------------------------
-        public static MotionModifierCommand Clear() =>
-            new(MotionCommandAction.Clear, default, 0, NumericFOperation.SET, default, 0, false);
+        public static MotionModifierCommand Clear()
+        {
+            return new(MotionCommandAction.Clear, default, 0, NumericFOperation.SET, default, 0, false);
+        }
 
     #endregion
 

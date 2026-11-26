@@ -131,7 +131,13 @@ namespace inonego.Xeri.Game.Navigation
         /// 요청이 진행 중인지 알려줍니다.
         /// </summary>
         // ------------------------------------------------------------
-        public bool HasPendingRequest => status == NavigationStatus.Planning;
+        public bool HasPendingRequest
+        {
+            get
+            {
+                return status == NavigationStatus.Planning;
+            }
+        }
 
         // ------------------------------------------------------------
         /// <summary>
@@ -171,7 +177,7 @@ namespace inonego.Xeri.Game.Navigation
 
     #endregion
 
-    #region 목표와 Planner 요청
+    #region 목표
 
         // ------------------------------------------------------------
         /// <summary>
@@ -216,6 +222,10 @@ namespace inonego.Xeri.Game.Navigation
             worldRevision = Revision.None;
             ClearPath();
         }
+
+    #endregion
+
+    #region Planner 요청
 
         // ------------------------------------------------------------
         /// <summary>
@@ -294,11 +304,13 @@ namespace inonego.Xeri.Game.Navigation
             return NavigationPlanApplyStatus.Accepted;
         }
 
-        private bool IsCurrentRequest(in NavigationPlanRequest<TPoint> request) =>
-            hasGoal && status == NavigationStatus.Planning &&
-            request.Actor.Equals(Actor) && request.GoalGeneration == goalGeneration &&
-            request.RequestID == pendingRequestID &&
-            request.WorldRevision == worldRevision;
+        private bool IsCurrentRequest(in NavigationPlanRequest<TPoint> request)
+        {
+            return hasGoal && status == NavigationStatus.Planning &&
+                request.Actor.Equals(Actor) && request.GoalGeneration == goalGeneration &&
+                request.RequestID == pendingRequestID &&
+                request.WorldRevision == worldRevision;
+        }
 
     #endregion
 
@@ -448,7 +460,10 @@ namespace inonego.Xeri.Game.Navigation
 
     #region 유틸
 
-        private void ClearPath() => SetPath(Array.Empty<TPoint>());
+        private void ClearPath()
+        {
+            SetPath(Array.Empty<TPoint>());
+        }
 
         private void SetPath(TPoint[] owned)
         {

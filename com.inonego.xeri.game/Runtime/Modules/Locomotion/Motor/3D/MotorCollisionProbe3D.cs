@@ -88,9 +88,15 @@ namespace inonego.Xeri.Game.Motor
             Clear();
         }
 
-        private void OnCollisionEnter(Collision collision) => Collect(collision);
+        private void OnCollisionEnter(Collision collision)
+        {
+            Collect(collision);
+        }
 
-        private void OnCollisionStay(Collision collision) => Collect(collision);
+        private void OnCollisionStay(Collision collision)
+        {
+            Collect(collision);
+        }
 
         private void Collect(Collision collision)
         {

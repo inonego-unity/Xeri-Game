@@ -52,7 +52,10 @@ namespace inonego.Xeri.Game.Motion
                 Items[Count++] = item;
             }
 
-            internal ReadOnlySpan<T> AsSpan() => new(Items, 0, Count);
+            internal ReadOnlySpan<T> AsSpan()
+            {
+                return new(Items, 0, Count);
+            }
 
             internal void Clear()
             {
@@ -70,7 +73,13 @@ namespace inonego.Xeri.Game.Motion
         /// 버퍼에 쌓인 입력 수.
         /// </summary>
         // ------------------------------------------------------------
-        public int Count => intents.Count + modifiers.Count;
+        public int Count
+        {
+            get
+            {
+                return intents.Count + modifiers.Count;
+            }
+        }
 
         private readonly ValueList<MotionIntent> intents;
         private readonly ValueList<MotionModifierCommand> modifiers;
@@ -105,14 +114,20 @@ namespace inonego.Xeri.Game.Motion
         /// 기본 의도를 추가한다.
         /// </summary>
         // ------------------------------------------------------------
-        public void Add(in MotionIntent intent) => intents.Add(intent);
+        public void Add(in MotionIntent intent)
+        {
+            intents.Add(intent);
+        }
 
         // ------------------------------------------------------------
         /// <summary>
         /// Modifier 명령을 추가한다.
         /// </summary>
         // ------------------------------------------------------------
-        public void Add(in MotionModifierCommand command) => modifiers.Add(command);
+        public void Add(in MotionModifierCommand command)
+        {
+            modifiers.Add(command);
+        }
 
         // ------------------------------------------------------------
         /// <summary>
@@ -133,7 +148,10 @@ namespace inonego.Xeri.Game.Motion
         /// 쌓인 입력을 Step 입력으로 묶는다.
         /// </summary>
         // ------------------------------------------------------------
-        public MotionStepInput AsStepInput() => new(intents.AsSpan(), modifiers.AsSpan(), up);
+        public MotionStepInput AsStepInput()
+        {
+            return new(intents.AsSpan(), modifiers.AsSpan(), up);
+        }
 
         // ------------------------------------------------------------
         /// <summary>

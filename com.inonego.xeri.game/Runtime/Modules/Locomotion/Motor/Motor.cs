@@ -93,7 +93,13 @@ namespace inonego.Xeri.Game.Motor
         /// Backend가 과거 Owned State 복원을 지원하는지 알려줍니다.
         /// </summary>
         // ------------------------------------------------------------
-        public bool SupportsHistoricalRestore => historical != null;
+        public bool SupportsHistoricalRestore
+        {
+            get
+            {
+                return historical != null;
+            }
+        }
 
         // ------------------------------------------------------------
         /// <summary>
@@ -194,7 +200,10 @@ namespace inonego.Xeri.Game.Motor
         /// 실제 Body에서 현재 상태를 읽습니다.
         /// </summary>
         // ------------------------------------------------------------
-        public TState ReadCurrentState() => backend.ReadCurrentState();
+        public TState ReadCurrentState()
+        {
+            return backend.ReadCurrentState();
+        }
 
         // ------------------------------------------------------------
         /// <summary>
@@ -334,12 +343,16 @@ namespace inonego.Xeri.Game.Motor
         /// <br/> 진행 중 Step·Correction·센서 세대 변경 뒤에는 무효입니다.
         /// </summary>
         // ------------------------------------------------------------
-        internal bool IsContactObservationCurrent() =>
-            contactsObserved && !physicsStepStarted &&
-            ReadContactObservationRevision() == contactObservationRevision;
+        internal bool IsContactObservationCurrent()
+        {
+            return contactsObserved && !physicsStepStarted &&
+                ReadContactObservationRevision() == contactObservationRevision;
+        }
 
-        private Revision ReadContactObservationRevision() =>
-            contactRevision != null ? contactRevision.ContactObservationRevision : Revision.None;
+        private Revision ReadContactObservationRevision()
+        {
+            return contactRevision != null ? contactRevision.ContactObservationRevision : Revision.None;
+        }
 
     #endregion
 
@@ -429,8 +442,10 @@ namespace inonego.Xeri.Game.Motor
 
     #region 유틸
 
-        private bool IsContactLifecycleSupported() =>
-            contactLifecycle != null && contactLifecycle.SupportsContactObservation;
+        private bool IsContactLifecycleSupported()
+        {
+            return contactLifecycle != null && contactLifecycle.SupportsContactObservation;
+        }
 
         private void ResetObservation()
         {

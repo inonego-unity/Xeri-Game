@@ -129,7 +129,13 @@ namespace inonego.Xeri.Game.Motor.Adapter
         /// 연결된 GroundChecker의 존재 여부입니다.
         /// </summary>
         // ------------------------------------------------------------
-        public bool HasChecker => ReadCheckerOwner() != null;
+        public bool HasChecker
+        {
+            get
+            {
+                return ReadCheckerOwner() != null;
+            }
+        }
 
     #endregion
 
@@ -152,7 +158,7 @@ namespace inonego.Xeri.Game.Motor.Adapter
 
     #endregion
 
-    #region 관측
+    #region 관측 기록
 
         // ------------------------------------------------------------
         /// <summary>
@@ -254,6 +260,10 @@ namespace inonego.Xeri.Game.Motor.Adapter
             return true;
         }
 
+    #endregion
+
+    #region 관측 읽기
+
         // ------------------------------------------------------------
         /// <summary>
         /// <br/> 마지막으로 검사한 지면 상태가 유효하면 반환합니다.
@@ -292,7 +302,14 @@ namespace inonego.Xeri.Game.Motor.Adapter
             return true;
         }
 
-        private bool IsObservedCheckerCurrent() => IsCheckerOwner(observationCheckerObject);
+    #endregion
+
+    #region 체커 확인
+
+        private bool IsObservedCheckerCurrent()
+        {
+            return IsCheckerOwner(observationCheckerObject);
+        }
 
         // ------------------------------------------------------------
         /// <summary>
@@ -300,7 +317,10 @@ namespace inonego.Xeri.Game.Motor.Adapter
         /// <br/> 둘 다 null이면 Groundless 상태가 유지된 것입니다.
         /// </summary>
         // ------------------------------------------------------------
-        private bool IsCheckerOwner(GameObject expected) => ReferenceEquals(ReadCheckerOwner(), expected);
+        private bool IsCheckerOwner(GameObject expected)
+        {
+            return ReferenceEquals(ReadCheckerOwner(), expected);
+        }
 
         // ------------------------------------------------------------
         /// <summary>

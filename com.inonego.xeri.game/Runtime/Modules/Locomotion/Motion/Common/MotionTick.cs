@@ -45,7 +45,13 @@ namespace inonego.Xeri.Game.Motion
         /// 기본값이 아닌 유효한 Tick인지 나타낸다.
         /// </summary>
         // ------------------------------------------------------------
-        public bool IsValid => Index >= 0 && Delta > 0d && !double.IsInfinity(Delta);
+        public bool IsValid
+        {
+            get
+            {
+                return Index >= 0 && Delta > 0d && !double.IsInfinity(Delta);
+            }
+        }
 
     #endregion
 

@@ -85,14 +85,26 @@ namespace inonego.Xeri.Game.Motor
         /// 선속도를 Z가 0인 월드 벡터로 읽습니다.
         /// </summary>
         // ------------------------------------------------------------
-        public Vector3 WorldLinearVelocity => new(LinearVelocity.x, LinearVelocity.y, 0f);
+        public Vector3 WorldLinearVelocity
+        {
+            get
+            {
+                return new(LinearVelocity.x, LinearVelocity.y, 0f);
+            }
+        }
 
         // ------------------------------------------------------------
         /// <summary>
         /// Z축 회전을 월드 회전으로 읽습니다.
         /// </summary>
         // ------------------------------------------------------------
-        public Quaternion WorldRotation => Quaternion.Euler(0f, 0f, Rotation);
+        public Quaternion WorldRotation
+        {
+            get
+            {
+                return Quaternion.Euler(0f, 0f, Rotation);
+            }
+        }
 
     #endregion
 

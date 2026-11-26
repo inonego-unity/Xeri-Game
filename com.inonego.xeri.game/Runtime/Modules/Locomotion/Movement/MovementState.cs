@@ -103,7 +103,13 @@ namespace inonego.Xeri.Game.Movement
         /// 동작 시작 후 지난 Tick 수. 동작이 없으면 0.
         /// </summary>
         // ------------------------------------------------------------
-        public long ActionElapsedTicks => ActionStartTick >= 0 ? TickIndex - ActionStartTick : 0;
+        public long ActionElapsedTicks
+        {
+            get
+            {
+                return ActionStartTick >= 0 ? TickIndex - ActionStartTick : 0;
+            }
+        }
 
         // ------------------------------------------------------------
         /// <summary>
@@ -166,7 +172,7 @@ namespace inonego.Xeri.Game.Movement
                 throw new ArgumentOutOfRangeException(nameof(actionStartTick));
             }
 
-            if (!IsDefinedDiscontinuity(lastDiscontinuity))
+            if (!lastDiscontinuity.IsDefined())
             {
                 throw new ArgumentOutOfRangeException(nameof(lastDiscontinuity));
             }
@@ -209,9 +215,6 @@ namespace inonego.Xeri.Game.Movement
                 actionID, actionStartTick, lastDiscontinuity
             );
         }
-
-        private static bool IsDefinedDiscontinuity(MotorDiscontinuityKind kind) =>
-            kind >= MotorDiscontinuityKind.None && kind <= MotorDiscontinuityKind.HistoricalRestore;
 
     #endregion
 

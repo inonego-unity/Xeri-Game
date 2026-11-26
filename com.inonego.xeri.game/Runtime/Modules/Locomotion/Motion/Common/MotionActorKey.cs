@@ -78,15 +78,20 @@ namespace inonego.Xeri.Game.Motion
         /// 세 식별 요소가 모두 같은지 검사합니다.
         /// </summary>
         // ------------------------------------------------------------
-        public bool Equals(MotionActorKey other) =>
-            ScopeID == other.ScopeID && ActorID == other.ActorID && Generation == other.Generation;
+        public bool Equals(MotionActorKey other)
+        {
+            return ScopeID == other.ScopeID && ActorID == other.ActorID && Generation == other.Generation;
+        }
 
         // ------------------------------------------------------------
         /// <summary>
         /// 다른 객체의 Actor 식별자가 같은지 검사합니다.
         /// </summary>
         // ------------------------------------------------------------
-        public override bool Equals(object obj) => obj is MotionActorKey key && Equals(key);
+        public override bool Equals(object obj)
+        {
+            return obj is MotionActorKey key && Equals(key);
+        }
 
         // ------------------------------------------------------------
         /// <summary>
