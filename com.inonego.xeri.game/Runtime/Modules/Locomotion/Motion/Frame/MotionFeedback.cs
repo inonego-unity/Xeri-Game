@@ -7,7 +7,7 @@
 
 # 특이사항, 제약사항
 Host가 Contact·지면·Body 상태에서 채운다. 차단 법선은 정규화해 최대 4개까지 보관한다.
-Motion Model은 이 값을 읽지 않는다. 사용처가 Track 평가(Rotation)와 벽 방향 성분 제거(RemoveBlocked)에 쓴다.
+Motion Model은 이 값을 읽지 않는다. 사용처가 Track 재생을 시작할 때 앵커로 저장하는 Rotation과 벽 방향 성분 제거(RemoveBlocked)에 쓴다.
 ========================================================================= BLOCK_HEADER_END */
 
 using System;
@@ -45,11 +45,11 @@ namespace inonego.Xeri.Game.Motion
         // ------------------------------------------------------------
         public static MotionFeedback None => new(Quaternion.identity, false);
 
-        // ------------------------------------------------------------
+        // ----------------------------------------------------------------------
         /// <summary>
-        /// Body의 현재 회전. Track 변위를 월드로 바꿀 때 쓴다.
+        /// Body의 현재 회전. Track 재생을 시작할 때 한 번 읽어 앵커로 저장한다.
         /// </summary>
-        // ------------------------------------------------------------
+        // ----------------------------------------------------------------------
         public Quaternion Rotation => hasRotation ? rotation : Quaternion.identity;
 
         private readonly Quaternion rotation;

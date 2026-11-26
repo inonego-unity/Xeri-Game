@@ -1265,7 +1265,7 @@ namespace inonego.Xeri.Game.TEST.EDIT._Motion
 
         // ----------------------------------------------------------------------
         /// <summary>
-        /// <br/> Track은 Body 회전 기준 변위를 속도로 평가하고,
+        /// <br/> Track은 앵커(재생 시작 방향) 기준 변위를 속도로 평가하고,
         /// <br/> 사용처가 재생 시간을 가지며 매 Tick 같은 세대로 값을 넣습니다.
         /// </summary>
         // ----------------------------------------------------------------------
@@ -1274,20 +1274,20 @@ namespace inonego.Xeri.Game.TEST.EDIT._Motion
         {
             var positions = Of(Vector3.zero, new Vector3(0f, 0f, 1f), new Vector3(0f, 0f, 2f));
             var yaw = Of(0f, 9f, 18f);
-            var track = new MotionTrack(10f, positions, yaw);
+            var track = MotionTrack.FromYaw(10f, positions, yaw);
             var model = new MotionModel(actor, Vector3.up);
             var half = Mathf.PI * 0.25f;
-            var facing = new Quaternion(0f, Mathf.Sin(half), 0f, Mathf.Cos(half));
+            var anchor = new Quaternion(0f, Mathf.Sin(half), 0f, Mathf.Cos(half));
             var delta = (float)DELTA;
 
-            Assert.Throws<ArgumentOutOfRangeException>(() => track.EvaluateVelocity(0f, 0.1f, 0f, facing, out _, out _));
+            Assert.Throws<ArgumentOutOfRangeException>(() => track.EvaluateVelocity(0f, 0.1f, 0f, anchor, out _, out _));
 
             var time = 0f;
             var startTick = -1L;
 
             while (time < track.Length)
             {
-                track.EvaluateVelocity(time, time + delta, delta, facing, out var linear, out var angular);
+                track.EvaluateVelocity(time, time + delta, delta, anchor, out var linear, out var angular);
 
                 var values = MotionChannelValues.Linear(MotionChannel.Planar | MotionChannel.Rotation, linear, angular);
                 var frame = Step(model, walk, MotionModifierCommand.Apply(Key("Attack"), 5, NumericFOperation.SET, values, actionID: 4));

@@ -3,7 +3,8 @@
 수정일 : 2026-11-22
 
 # 설명
-Motion Model의 반복 경로(정상 상태 Step, 같은 세대 갱신, 같은 구성 Capture·Restore)가 GC 할당을 만들지 않는지 검증한다.
+Motion Model의 반복 경로(정상 상태 Step, 같은 세대 갱신, 같은 구성 Capture·Restore)와
+사용처 도구(벽 방향 성분 제거, Track 평가)가 GC 할당을 만들지 않는지 검증한다.
 Unity Test Runner (Edit Mode) 에서 실행한다.
 
 # 특이사항, 제약사항
@@ -236,6 +237,47 @@ namespace inonego.Xeri.Game.TEST.EDIT._Motion
             Tilt();
 
             Assert.That(Tilt, Is.Not.AllocatingGCMemory());
+        }
+
+        // ------------------------------------------------------------
+        /// <summary>
+        /// 벽 방향 성분 제거와 Track 평가는 할당하지 않습니다.
+        /// </summary>
+        // ------------------------------------------------------------
+        [Test]
+        public void TEST_MotionAllocation_사용처도구_할당없음()
+        {
+            var groove = MotionFeedback.None.WithBlockingNormal(Vector3.right).WithBlockingNormal(new Vector3(-0.5f, 0.866025f, 0f));
+            var positions = new Vector3[3];
+            var yaws = new float[3];
+            var turns = new Quaternion[3];
+
+            positions[1] = Vector3.forward;
+            positions[2] = new Vector3(0f, 0f, 3f);
+            yaws[1] = 30f;
+            yaws[2] = 90f;
+            turns[0] = new Quaternion(0f, 0f, 0f, 1f);
+            turns[1] = new Quaternion(0f, 0.1f, 0f, 0.995f);
+            turns[2] = new Quaternion(0.2f, 0.1f, 0f, 0.975f);
+
+            var yawTrack = MotionTrack.FromYaw(10f, positions, yaws);
+            var rotationTrack = MotionTrack.FromRotations(10f, positions, turns);
+            var rotation = new Quaternion(0f, 0f, 0f, 1f);
+            var velocity = new Vector3(-1f, -1f, 0.5f);
+
+            void Tools()
+            {
+                groove.RemoveBlocked(velocity);
+                yawTrack.EvaluateVelocity(0.02f, 0.1f, 0.02f, rotation, out _, out _);
+                rotationTrack.EvaluateVelocity(0.02f, 0.1f, 0.02f, rotation, out _, out _);
+
+                yawTrack.Evaluate(0f, 0.2f, out _);
+                rotationTrack.Evaluate(0.2f, 0f, out _);
+            }
+
+            Tools();
+
+            Assert.That(Tools, Is.Not.AllocatingGCMemory());
         }
 
     #endregion

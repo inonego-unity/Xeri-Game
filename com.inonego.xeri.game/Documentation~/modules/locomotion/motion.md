@@ -119,10 +119,19 @@ Motion에는 지속 시간, 감쇠, Track 재생, 가려질 때 정지 옵션이
 
 ## 루트 모션 Track
 
-`MotionTrack`은 Actor 기준 로컬 누적 변위와 Yaw를 일정한 간격으로 담은 불변 데이터입니다. Motion Model은 Track을 모릅니다. 사용처가 재생 시간과 재생 속도를 갖고 Tick마다 평가합니다.
+`MotionTrack`은 Actor 기준 로컬 누적 변위와 회전을 일정한 간격으로 담은 불변 데이터입니다. 회전은 위치와 같은 시작 기준 누적 회전 벡터(축 × 라디안)로 담습니다. Yaw 각도(도)나 방향 샘플(`Quaternion`)로 저작한 데이터는 만들 때 이 형태로 바뀝니다. Motion Model은 Track을 모릅니다. 사용처가 재생 시간과 재생 속도를 갖고 Tick마다 평가합니다.
 
 ```csharp
-attackTrack.EvaluateVelocity(playTime, playTime + deltaTime * rate, deltaTime, feedback.Rotation, out var linear, out var angular);
+var walk = MotionTrack.FromYaw(30f, positions, yawDegrees);        // Yaw 각도(도) 샘플
+var fly  = MotionTrack.FromRotations(30f, positions, rotations);   // Pitch·Roll을 포함한 3축 방향 샘플
+var spin = new MotionTrack(30f, positions, rotationVectors);        // 누적 회전 벡터를 직접 담음. 어떤 축이든 가능
+```
+
+```csharp
+// 재생을 시작할 때 Body 회전을 한 번 저장하고, 재생 중 계속 같은 값(anchor)을 넘깁니다.
+var anchor = feedback.Rotation;
+
+attackTrack.EvaluateVelocity(playTime, playTime + deltaTime * rate, deltaTime, anchor, out var linear, out var angular);
 
 var values = MotionChannelValues.Linear(MotionChannel.Planar | MotionChannel.Rotation, linear, angular);
 buffer.Add(MotionModifierCommand.Apply(new MotionSourceKey("Attack", 1), 10, NumericFOperation.SET, values, actionID: 3));
@@ -130,9 +139,35 @@ buffer.Add(MotionModifierCommand.Apply(new MotionSourceKey("Attack", 1), 10, Num
 playTime += deltaTime * rate;
 ```
 
-- Track 변위는 Body 회전으로 월드에 놓아 Tick 속도로 바꾸고, Yaw 변화는 Body Up(회전의 로컬 +Y) 축 각속도가 됩니다.
-- Track 데이터와 평가는 Body 로컬 규칙(+Y 위, +Z 앞)을 따릅니다. 2D 위에서 보기(Up이 Z)처럼 Body의 위가 로컬 +Y가 아닌 구성에는 맞지 않습니다.
-- Animator 없이 평가되므로 서버에서도 같은 결과가 나옵니다.
+**평가와 좌표**
+- `Evaluate(from, to, out delta)`는 두 시점 사이의 `MotionTrackDelta`를 돌려줍니다. `Position`은 위치 변위, `Rotation`은 자세 변화(`Quaternion`), `Travel`은 총 회전량(라디안, 방향이 반대로 바뀐 회전도 모두 더함)입니다. 시점은 `[0, Length]`로 제한하고(±무한대 포함), 거꾸로면 위치·자세는 반대이고 `Travel`은 같습니다.
+- 위치와 회전은 Track이 저작된 **시작 기준 고정 좌표**의 값입니다. `EvaluateVelocity`가 `anchor`로 월드에 놓아 Tick 속도(선속도, 각속도 rad/s)로 바꿉니다. `anchor`는 **재생을 시작할 때의 Body 회전**이며 재생 중 같은 값을 넘깁니다. 현재 Body 회전을 매 Tick 넘기면 굽은 경로나 Pitch·Roll이 있는 Track에서 이미 돈 만큼 한 번 더 돌 수 있습니다.
+- Yaw는 Actor Up(+Y) 축 회전이라 `anchor`의 로컬 +Y가 Body의 Up입니다. Body의 축이 다르면(2D 위에서 보기처럼 Up이 Z) `anchor`에 오프셋 회전을 곱합니다(`MotionOrientation.AlignUp`과 같은 방식). 회전 벡터를 직접 담는 생성자는 Yaw 축(+Y)에 매이지 않아서 2D 위에서 보기는 Z축 회전을 그대로 담을 수 있습니다.
+- 위치 데이터는 Actor 로컬 규칙(+Y 위, +Z 앞)으로 저작합니다. 크기가 1이 아닌 `anchor`는 정규화해 씁니다.
+
+**자세와 회전량은 따로 나옵니다**
+- 샘플 사이(칸)는 일정한 축과 각속도로 돌고 각도 제한이 없습니다. Yaw는 한 칸에서 여러 바퀴를 돌아도 됩니다.
+- `Evaluate`는 구간이 걸친 칸마다 부분 회전을 이어 곱하므로 구간 길이와 회전 크기에 상관없이 **자세가 정확**하고 구간을 나눌 필요가 없습니다. 비용은 걸친 칸 수에 비례합니다.
+- 자세(`Rotation`)는 몇 바퀴를 돌았는지 담지 않습니다. 400°를 돌든 40°를 돌든 같은 자세입니다. 몇 바퀴를 돌았는지는 `Travel`(총 회전량)이 따로 줍니다.
+- `Travel`은 방향을 담지 않습니다. 오른쪽 한 바퀴와 왼쪽 한 바퀴는 `Rotation`과 `Travel`이 같습니다.
+
+```csharp
+attackTrack.Evaluate(0f, attackTrack.Length, out var total);
+
+var turns = total.Travel / (2f * Mathf.PI);   // 방향과 상관없이 돈 바퀴 수
+```
+
+**Tick의 각속도 한계**
+- `EvaluateVelocity`는 자세 변화를 짧은 쪽 회전 벡터(최대 180°)로 바꿔 각속도를 만듭니다. 한 Tick의 회전이 180° 미만이어야 각속도가 맞습니다. 180° 이상이면 크기가 접히고(한 바퀴는 0), 정확히 180°는 방향을 정할 수 없어 크기만 맞습니다. 이때도 그 각속도로 Body를 돌려 닿는 자세는 정확합니다.
+- 각속도 크기로 제한하는 처리는 접힌 크기를 봅니다.
+- 프레임 히치나 큰 `delta`는 고정 Tick을 따라잡아 더 작은 Tick을 여러 번 돌립니다. Motion은 Tick마다 각속도 벡터 하나만 받으므로 Tick을 나누는 일은 Tick 루프의 몫입니다.
+
+**입력과 오류**
+- 직접 담는 생성자의 회전 벡터는 **인접한 두 값의 차이가 그 칸의 회전**입니다(축은 시작 기준 고정 좌표, 길이는 라디안). 각 샘플의 방향(`Quaternion`)을 회전 벡터로 바꾼 값이 아니며, 그렇게 넣으면 여러 축이 섞일 때 오류 없이 다른 자세가 됩니다. 한 축만 돌면 `축 × 누적 각도`를 넣고, 3축 방향 데이터는 `FromRotations`에 넘깁니다.
+- `FromRotations`의 방향 샘플은 위치와 같은 Actor 시작 기준의 누적 방향입니다. 정규화해 읽고 `q`와 `-q`는 같은 회전으로 봅니다. 연속한 두 샘플 사이는 짧은 쪽 회전으로 읽으므로 각각 180° 미만이어야 하며, 넘으면 조용히 반대 방향으로 읽힙니다(정보가 사라져서 알 수 없습니다). `FromYaw`의 Yaw는 누적 각도라 샘플 사이에 제한이 없습니다.
+- 샘플 수가 위치와 다르거나 샘플이 유한하지 않으면 만들 때 `ArgumentException`입니다. 시점(`from`, `to`)이 NaN이거나 `anchor`가 영·비유한이면 평가에서 `ArgumentOutOfRangeException`입니다. 평가 결과가 유한하지 않으면(큰 값의 오버플로) Model이 `Apply`에서 거절합니다.
+- 속도 기반이라 Motion이 값을 가공(제한, 다른 소스와 합산)하면 Body는 Track이 저작한 자세에서 벗어납니다. Motion은 Track을 모르므로 자세를 맞추는 보정은 사용처가 합니다.
+- Animator 없이 평가되므로 서버에서도 같은 입력이면 같은 결과가 나옵니다(비트 단위 일치까지 보장하지는 않습니다).
 - Track을 만드는 일(AnimationClip 굽기, 데이터 테이블 조회)과 Track 선택은 사용처가 합니다.
 
 ## 기본 사용

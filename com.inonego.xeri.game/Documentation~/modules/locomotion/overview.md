@@ -116,8 +116,8 @@ Rigidbody를 파괴하기 전에 Host가 해당 Model과 Motor 사용을 멈춥�
 |---|---|---|---|
 | `MotionStepInput` | 사용처 → Model | `MotionIntent`와 `MotionModifierCommand`(`Apply`·`Impulse`·`End`·`Clear`). 값·수명·의미·Order는 사용처가 정합니다 | 입력·AI, Ability, 넉백 판정, 영역 밀기·감쇠·루트 모션(같은 세대 매 Tick 갱신), 점프 판정(Impulse), 발판, Network 입력 복제 |
 | `MotionInputBuffer`와 Core `Lease` | Model → 사용처 | 해제하면 종료 입력을 넣는 Lease | 사다리·탑승처럼 오래 유지하는 Modifier |
-| `MotionFeedback` | Motor 관측 → 사용처 | 회전·접지·차단 법선(최대 4개). Track 평가와 `RemoveBlocked`에 씀 | 내장 Contact 관측, 사용처의 지면 판정 |
-| `MotionTrack` | 사용처 도구 | 불변 로컬 변위·Yaw 데이터와 구간 속도 평가 | 데이터 테이블, AnimationClip을 굽는 도구 |
+| `MotionFeedback` | Motor 관측 → 사용처 | 회전·접지·차단 법선(최대 4개). Track 재생을 시작할 때 앵커로 저장하는 `Rotation`과 `RemoveBlocked`에 씀 | 내장 Contact 관측, 사용처의 지면 판정 |
+| `MotionTrack` | 사용처 도구 | 불변 로컬 변위와 누적 회전 벡터 샘플(Yaw·방향 샘플 팩토리), 구간 평가(위치 변위, 자세 변화, 총 회전량)와 구간 속도 평가 | 데이터 테이블, AnimationClip을 굽는 도구, 재생 시간·배속, Tick 쪼개기 |
 | `MotionOrientation` | 사용처 도구 | Body 자세를 새 Up에 맞추는 각속도 | 중력 방향이 바뀌는 게임(행성, 벽 걷기) |
 | `IMotorBackend<TState>` | 사용처 → Motor | 기존 인터페이스 | Kinematic Body, 서버 전용 Body |
 | `MovementState` | Movement → 사용처 | 읽기 전용 값, 순수 계산 | Animator 연결, 원격 표시, Replay |

@@ -105,7 +105,7 @@ if (contacts.Read(contactBuffer, out var count) == MotorContactReadStatus.Ready)
 
 ### 6. 다음 Tick의 Feedback
 
-관측한 회전, 접지, 차단 법선으로 다음 Tick의 `MotionFeedback`을 만듭니다. Motion Model은 이 값을 읽지 않고, 사용처가 Track 평가(`Rotation`)와 벽 방향 성분 제거(`RemoveBlocked`)에 씁니다.
+관측한 회전, 접지, 차단 법선으로 다음 Tick의 `MotionFeedback`을 만듭니다. Motion Model은 이 값을 읽지 않고, 사용처가 Track 재생을 시작할 때 앵커로 저장하는 `Rotation`과 벽 방향 성분 제거(`RemoveBlocked`)에 씁니다.
 
 ```csharp
 var state = motor.ReadCurrentState();
